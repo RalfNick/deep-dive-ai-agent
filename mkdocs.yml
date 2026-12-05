@@ -53,11 +53,19 @@ markdown_extensions:
         kwds:
           case: lower
   - pymdownx.details
+  - pymdownx.arithmatex:
+      generic: true
+      inline_syntax: [round]
+      block_syntax: [square]
   - pymdownx.highlight:
       anchor_linenums: true
   - pymdownx.inlinehilite
   - pymdownx.snippets
   - pymdownx.superfences
+
+extra_javascript:
+  - javascripts/mathjax-config.js
+  - https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-svg.js
 
 nav:
   - 首页: index.md
@@ -84,6 +92,7 @@ nav:
       - 第 18 章 Multi-Agent 与最终系统: book/chapter18.md
       - 附录 A 环境与模型 API 准备: book/appendix-a.md
       - 全书目录: book/OUTLINE.md
+      - 阅读路线: book/READING_PATHS.md
   - 配套实验:
       - 第 1 章实验: chapter1/index.md
       - 第 2 章实验: chapter2/index.md

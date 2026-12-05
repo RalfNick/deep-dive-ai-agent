@@ -337,9 +337,9 @@ pass@3 = 1 - C(3,3) / C(5,3)
 
 虽然单次只成功 40%，但允许从三次结果中挑一个，找到正确解的机会已经达到 90%。这适合“可以生成多个候选，再由可靠验证器挑选”的场景。
 
-### pass^k：连续 k 次必须全部成功
+### pass^k：同一任务重复 k 次，全部成功
 
-真实业务常常没有“失败两次，再把第三次成功结果挑出来”的条件。退款、预订、删除和权限变更更关注连续可靠。τ-bench 提出的 `pass^k` 衡量 `k` 次全部成功：[来源：TAU-BENCH](sources/chapter13-sources.md#tau-bench)
+一笔退款或一次权限变更的失败会留下后果。τ-bench 用 `pass^k` 衡量同一任务独立、同分布地重跑 `k` 次，全部成功的概率，再按任务汇总。下面的估计从已有结果里选 `k` 次，抽样组合不依赖日志里的先后顺序。[来源：TAU-BENCH](sources/chapter13-sources.md#tau-bench)
 
 ```text
 pass^k = C(c, k) / C(n, k)
@@ -353,7 +353,7 @@ pass^k = C(c, k) / C(n, k)
 pass^3 = C(2,3) / C(5,3) = 0
 ```
 
-同一组样本得到 `pass@3=90%`、`pass^3=0`，并不矛盾。前者问“能不能找到一次成功”，后者问“能不能连续不出错”。
+同一组样本得到 `pass@3=90%`、`pass^3=0`。前者数包含成功的组合，后者数全部成功的组合。固定夹具里的组合数只演示计算。测真实系统时，每次 Trial 应从同一初始状态开始，并按同一设置独立运行。
 
 ![图 13-4：pass@k 关注 k 次中至少一次成功，pass^k 关注 k 次全部成功；两者分别刻画发现能力和持续可靠。](images/chapter13/05-pass-k-vs-pass-all-k.png)
 
@@ -566,15 +566,15 @@ MT-Bench 的研究讨论了位置、冗长、自我增强和推理能力等偏�
 
 手写最小 Harness 的目的不是替代成熟平台，而是让你知道平台替你接管了什么。
 
-![图 13-7：本章最小 Harness 与 Inspect AI、OpenAI Evals、LangSmith 的概念映射；框架负责组织运行，成功标准与证据解释仍由团队负责。](images/chapter13/07-framework-mapping.png)
+![图 13-7：本地 Harness 与 Inspect AI、Promptfoo、LangSmith 的评估职责对照](images/fig13-7-framework-mapping-v2.png)
 
-| 本章概念 | Inspect AI | OpenAI Evals | LangSmith |
+| 本章概念 | Inspect AI | Promptfoo | LangSmith |
 | --- | --- | --- | --- |
-| TaskSpec / Suite | Dataset + Task | Dataset + Eval | Dataset |
-| 被测执行 | Solver | Agent workflow / Eval run | Target function / Experiment |
-| Grader | Scorer | Grader | Evaluator |
-| Trial 记录 | Eval log / TaskState | Eval run / Trace | Run / Trace |
-| 汇总比较 | Metrics | Eval results | Experiment comparison / Summary evaluator |
+| TaskSpec / Suite | Dataset + Task | Tests + vars | Dataset |
+| 被测执行 | Solver | Provider 下的模型或应用 | Target function / Experiment |
+| Grader | Scorer | Assert | Evaluator |
+| Trial 记录 | Eval log / TaskState | 单条测试结果，应用另记运行轨迹 | Run / Trace |
+| 汇总比较 | Metrics | 评估结果与自定义 CI 门禁 | Experiment comparison / Summary evaluator |
 
 **Inspect AI：Task 把 Dataset、Solver 与 Scorer 组合起来。**
 
@@ -582,11 +582,11 @@ Inspect AI 官方文档把 Task 描述为 Dataset、Solver 与 Scorer 的组合�
 
 本章没有安装 Inspect，也没有声称本地 Runner 具备其沙箱、日志查看器和模型适配能力。映射的作用只是帮助你迁移概念，而不是比较框架优劣。
 
-**OpenAI Evals：数据集、运行、Grader 与 Trace。**
+**Promptfoo：把现有用例和评分规则迁到可重复的测试。**
 
-OpenAI 的 Evals 和 Agent eval 指南围绕数据集、评测运行和 Grader 组织流程，Trace grading 则让轨迹成为诊断与评分输入。[来源：OPENAI-EVALS](sources/chapter13-sources.md#openai-evals) [来源：OPENAI-AGENT-EVALS](sources/chapter13-sources.md#openai-agent-evals) [来源：OPENAI-TRACE-GRADING](sources/chapter13-sources.md#openai-trace-grading)
+OpenAI 的旧 Evals API 与 Dashboard 已于 2026 年 11 月 30 日关闭。官方迁移指南建议从已保存的用例、评分条件和预期结果开始，用 Promptfoo 的 `tests`、`vars` 和 `assert` 重建第一组测试。[迁移指南](https://developers.openai.com/api/docs/guides/evals)
 
-本章的 `TaskSpec` 可以映射到数据集条目，`GraderResult` 映射到分项 Grader，`TrialRecord.events` 映射到 Trace。但具体 API 会变化，正文不复制当前请求字段。
+如果应用已有 Agents SDK Trace，可以先定位某次运行在哪个动作偏离预期，再把这次失败纳入回归。运行记录和回归规则仍由应用与测试代码负责。本章实验继续使用自包含的 Python 评分器。[Agent 工作流评估指南](https://developers.openai.com/api/docs/guides/agent-evals) · [补充来源台账](sources/chapter13-evals-update-2026-12-05.md)
 
 **LangSmith：离线评估与在线评估分开。**
 
@@ -673,7 +673,7 @@ LangSmith 把离线 Benchmark、单元测试、回归测试、回测和成对评
 - 当前 Grader 能抵抗主动恶意的被测代码；
 - 离线固定种子覆盖了真实模型随机性；
 - Live Judge、容器隔离、Token、延迟和费用已经得到验证；
-- OpenAI Evals、LangSmith 或 Inspect AI 中哪一个更好。
+- Promptfoo、LangSmith 或 Inspect AI 中哪一个更好。
 
 证据边界不是附带免责声明，而是评估结论的一部分。一个不能说明适用范围的分数，很容易被带到它从未测量过的场景。
 
@@ -705,7 +705,7 @@ LangSmith 把离线 Benchmark、单元测试、回归测试、回测和成对评
 10. **★★★ Bootstrap**：把固定的每题 +20% 差值改成有正有负的 12 个差值，运行 10,000 次成对 Bootstrap，解释区间跨零时为什么是 `inconclusive`。
 11. **★★★ Judge 校准**：调整两个预测标签，使总体一致率保持不变但混淆矩阵改变；说明哪种错误对你的产品更危险。
 12. **★★★ 防投机设计**：为隐藏测试、Oracle、Git 历史和跨 Trial 缓存分别设计一个隔离或检测措施。
-13. **★★★ 框架映射**：把本章的 TaskSpec、Runner、Graders、Report 映射到 Inspect AI、OpenAI Evals 或 LangSmith 中任意一个，指出仍由业务团队负责的三项责任。
+13. **★★★ 框架映射**：把本章的 TaskSpec、Runner、Graders、Report 映射到 Inspect AI、Promptfoo 或 LangSmith 中任意一个，指出仍由业务团队负责的三项责任。
 14. **★★★ 评估评估器**：设计一个流程判断某次分数下降究竟来自 Agent、Task、Grader 还是环境，并给出停止调查的证据标准。
 
 ## 与下一章“Benchmark、Tracing 与生产诊断”的衔接
@@ -722,8 +722,10 @@ LangSmith 把离线 Benchmark、单元测试、回归测试、回测和成对评
 
 ## 延伸阅读
 
+- [实战：Agent Reliability Lab 怎样发现评分器漏判](https://wlxralf.com/article/agent-evals)
+
 - Anthropic 的 Agent eval 方法文章适合补充 Task、Trial、Outcome、Transcript 与多类 Grader 的工程经验。[来源台账](sources/chapter13-sources.md#anthropic-evals)
 - HumanEval 论文给出 `pass@k` 的经典估计方式。[来源台账](sources/chapter13-sources.md#humaneval)
 - τ-bench 用最终数据库状态和 `pass^k` 讨论工具型 Agent 的持续可靠。[来源台账](sources/chapter13-sources.md#tau-bench)
 - MT-Bench 与 G-Eval 展示 LLM Judge 的价值，也暴露位置、冗长和自我偏好等风险。[来源台账](sources/chapter13-sources.md#mt-bench-judge)
-- OpenAI、LangSmith 与 Inspect AI 的当前概念映射和核对日期统一记录在 [第 13 章来源台账](sources/chapter13-sources.md#框架与产品映射)。
+- [评估工具更新](sources/chapter13-evals-update-2026-12-05.md)记录 OpenAI Evals 退役和替代入口。[原始来源台账](sources/chapter13-sources.md#框架与产品映射)记录本章初版的平台对照。

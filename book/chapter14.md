@@ -633,6 +633,7 @@ actions:
 
 - [配套实验与运行说明](../chapter14/README.md)
 - [练习参考答案](../chapter14/reference-answers.md)
+- [实战：沿一条 Trace 核对重试回执](https://wlxralf.com/article/agent-tracing)
 - [第 15 章：Agent 的后训练](./chapter15.md)
 - [全书目录](./OUTLINE.md)
 

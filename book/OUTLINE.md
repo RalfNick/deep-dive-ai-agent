@@ -64,7 +64,7 @@
 
 ### 第 14 章 Benchmark、Tracing 与生产诊断
 
-接入 Langfuse 等观测工具，记录 Token、延迟、成本、错误和轨迹；进行模型、提示词、工具集与框架的消融实验。解释如何读 SWE-bench 等公开基准而不被单一分数误导。
+用离线 Trace 练习定位一次重试导致的延迟回归，检查关键路径、用量缺口与脱敏规则。对照 OpenTelemetry、Langfuse 和 Agents SDK 的观测职责，学习怎样判断两份 SWE-bench 结果能否比较。
 
 ## 第五部分：训练、反馈与持续进化
 
@@ -86,9 +86,11 @@
 
 讨论什么时候拆分 Agent，什么时候单 Agent 更好；用有界教学案例实现委派、结果汇合、共享预算、交接、冲突处理与停止条件。最终完成知识回答和受控代码修复两条教学路径，共享运行边界，分别验收；回顾安全、评估和步骤预算，并给出生产迁移检查清单。不承诺完整企业平台、全书 Runtime 合并、生产部署、真实并发性能或供应商费用测量。
 
-## 附录规划
+## 附录与后续规划
 
-- 附录 A：Python、TypeScript 与模型 API 快速准备；
+- 已发布：[附录 A：Python、TypeScript 与模型 API 快速准备](appendix-a.md)。
+
+以下为后续规划：
 - 附录 B：LangChain / LangGraph / CrewAI / OpenAI Agents SDK / Claude Agent SDK 对照表；
 - 附录 C：Claude Code 与 Codex 常用配置、项目指令和权限模型；
 - 附录 D：MCP、Agent Skills 与工具协议速查；

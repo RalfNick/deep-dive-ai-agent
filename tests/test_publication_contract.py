@@ -274,6 +274,16 @@ class MkDocsAnchorTests(unittest.TestCase):
         for slug in ("quick-start", "api_contract-v1", "rest-api-error-handling"):
             self.assertIn(f'id="{slug}"', html)
 
+    def test_legacy_tex_is_wrapped_for_math_rendering_without_touching_code(self):
+        html = self.render(
+            "内联 " + r"\(x^2\)" + "。\n\n"
+            + r"\[" + "\n" + r"\frac{1}{2}" + "\n+ x\n" + r"\]" + "\n\n"
+            + "~~~text\n" + r"\(not a formula\)" + "\n~~~\n",
+        )
+        self.assertEqual(2, html.count('class="arithmatex"'))
+        self.assertIn(r"\frac{1}{2}", html)
+        self.assertIn(r"\(not a formula\)", html)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -780,4 +780,5 @@ chapter4/
 
 - [运行第 4 章配套实验](../chapter4/README.md)
 - [查看第 4 章参考答案](../chapter4/reference-answers.md)
+- [实战：用 Harness Lab 观察审批恢复和动作回执](https://wlxralf.com/article/harness-engineering)
 - [下一章：上下文工程——Agent 真正看到的世界](./chapter5.md)

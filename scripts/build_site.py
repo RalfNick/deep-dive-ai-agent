@@ -25,6 +25,8 @@ CURRENT_REPORT_BUNDLES = {
 
 
 def _output_relative(source_relative: Path) -> Path:
+    if source_relative == Path("site-assets/javascripts/mathjax-config.js"):
+        return Path("javascripts/mathjax-config.js")
     if source_relative == Path("README.md"):
         return Path("index.md")
     if source_relative == Path("book/README.md"):
@@ -67,6 +69,9 @@ def _allowlisted_sources(root: Path) -> tuple[Path, ...]:
         sources.append(reading_paths)
     public_packages = {(root / "book" / entry["experiment"]).resolve().parent.name for entry in published}
     public_image_groups = {Path(entry["source"]).stem for entry in published}
+    math_config = root / "site-assets/javascripts/mathjax-config.js"
+    if math_config.is_file():
+        sources.append(math_config)
     # Supplemental reading stays opt-in; do not expose private review/source trees.
     if "chapter9" in public_packages and (root / "chapter9" / "faq.md").is_file():
         sources.append(root / "chapter9" / "faq.md")

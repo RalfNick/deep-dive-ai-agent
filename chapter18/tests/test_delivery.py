@@ -19,7 +19,7 @@ def test_current_deliverables_are_published_and_candidate_manifest_is_preserved(
     assert len(list((ROOT / "chapter18/reports/reference-rc1").iterdir())) == 9
     assert len(list((ROOT / "book/images/chapter18").glob("*.svg"))) == 7
     manifest = json.loads((ROOT / "book/manifest.json").read_text(encoding="utf-8"))
-    assert manifest["version"] == "0.18.0"
+    assert tuple(map(int, manifest["version"].split("."))) >= (0, 18, 0)
     chapters = [chapter for section in manifest["sections"] for chapter in section["chapters"]]
     chapter = next(c for c in chapters if c["order"] == 18)
     assert chapter["status"] == "published" and chapter["source"] == "chapter18.md"

@@ -268,6 +268,15 @@ Token 字节：[b'\xe6\xb7\xb1\xe5\x85\xa5', b'\xe6\xb5\x85', b'\xe5\x87\xba', b
 
 本章实验 [token_demo.py](../chapter1/token_demo.py) 使用 OpenAI 的 tiktoken 查看真实切分。你应该比较中文、英文、代码、Emoji 和同义改写，而不是只运行一个例子。
 
+从仓库根目录安装本章依赖后，可以先观察一句话：
+
+~~~powershell
+python -m pip install -r chapter1/requirements.txt
+python -X utf8 -B chapter1/token_demo.py "深入浅出 AI Agent"
+~~~
+
+本书锁定的版本使用 `o200k_base`，这句话的输出包含 `characters: 13`、`utf-8 bytes: 21`、`tokens: 5`。再改动英文词前的空格，比较 `token ids`。Token 数和切分结果由词表及输入决定。
+
 **为什么不直接按“一个词一个 Token”。** 如果把每个完整单词都放进词表，会遇到词表爆炸。英文有复数、时态、派生词和拼写变化；中文没有天然空格；代码包含变量名、路径和随机标识符；用户还会创造新词。无论词表多大，都无法预先列出所有可能字符串。
 
 如果退到字符级，词表会变小，也不会遇到未知单词，但序列会变长。“unbelievable”原本可能由少量子词表示，字符级却需要逐个字母处理。更长序列意味着更多注意力计算和更少的有效上下文。

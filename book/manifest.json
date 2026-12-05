@@ -3,8 +3,8 @@
   "title": "深入浅出 AI Agent",
   "subtitle": "从大模型原理到手写 Coding Agent",
   "description": "从模型、上下文和工具出发，逐步搭建可运行、可验证、可持续改进的 AI Agent 工程体系。",
-  "version": "0.18.0",
-  "updated": "2026-10-05",
+  "version": "0.18.1",
+  "updated": "2026-12-05",
   "cover": "images/deep-dive-ai-agent-cover.webp",
   "repositoryUrl": "https://github.com/RalfNick/deep-dive-ai-agent",
   "totalChapters": 18,
@@ -14,7 +14,7 @@
     "status": "published",
     "summary": "说明全书的问题意识、演进主线、实验方法，以及为什么从 Coding Agent 切入现代 Agent 工程。",
     "source": "introduction.md",
-    "updated": "2026-08-20"
+    "updated": "2026-12-05"
   },
   "sections": [
     {
@@ -31,7 +31,7 @@
           "source": "chapter1.md",
           "experiment": "../chapter1/README.md",
           "answers": "../chapter1/reference-answers.md",
-          "updated": "2026-10-05"
+          "updated": "2026-12-05"
         },
         {
           "order": 2,
@@ -64,7 +64,7 @@
           "source": "chapter4.md",
           "experiment": "../chapter4/README.md",
           "answers": "../chapter4/reference-answers.md",
-          "updated": "2026-10-05"
+          "updated": "2026-12-05"
         }
       ]
     },
@@ -93,7 +93,7 @@
           "source": "chapter6.md",
           "experiment": "../chapter6/README.md",
           "answers": "../chapter6/reference-answers.md",
-          "updated": "2026-10-05"
+          "updated": "2026-12-05"
         },
         {
           "order": 7,
@@ -104,7 +104,7 @@
           "source": "chapter7.md",
           "experiment": "../chapter7/README.md",
           "answers": "../chapter7/reference-answers.md",
-          "updated": "2026-10-05"
+          "updated": "2026-12-05"
         },
         {
           "order": 8,
@@ -115,7 +115,7 @@
           "source": "chapter8.md",
           "experiment": "../chapter8/README.md",
           "answers": "../chapter8/reference-answers.md",
-          "updated": "2026-10-05"
+          "updated": "2026-12-05"
         }
       ]
     },
@@ -166,7 +166,7 @@
           "source": "chapter12.md",
           "experiment": "../chapter12/README.md",
           "answers": "../chapter12/reference-answers.md",
-          "updated": "2026-10-05"
+          "updated": "2026-12-05"
         }
       ]
     },
@@ -184,7 +184,7 @@
           "source": "chapter13.md",
           "experiment": "../chapter13/README.md",
           "answers": "../chapter13/reference-answers.md",
-          "updated": "2026-10-05"
+          "updated": "2026-12-05"
         },
         {
           "order": 14,
@@ -195,7 +195,7 @@
           "source": "chapter14.md",
           "experiment": "../chapter14/README.md",
           "answers": "../chapter14/reference-answers.md",
-          "updated": "2026-10-05"
+          "updated": "2026-12-05"
         }
       ]
     },

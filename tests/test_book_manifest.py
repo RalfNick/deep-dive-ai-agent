@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class BookManifestTest(unittest.TestCase):
     def test_manifest_exposes_eighteen_published_chapters_and_one_appendix(self):
         manifest = validate_manifest(ROOT)
-        self.assertEqual("0.18.0", manifest["version"])
+        self.assertGreaterEqual(tuple(map(int, manifest["version"].split("."))), (0, 18, 0))
         chapters = [
             chapter
             for section in manifest["sections"]

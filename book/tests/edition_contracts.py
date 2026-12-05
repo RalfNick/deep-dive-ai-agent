@@ -18,6 +18,7 @@ BASELINE = "c8f2995343e90de0721c4236f880c88bbcb3d324"
 PROSE_ARCHIVE = "book/versions/whole-book-prose-v3-before-2026-10-05"
 PUBLICATION_BASELINE = "363b05a0ed080abc2e251c3be5d68668b8508934"
 PUBLICATION_METADATA = frozenset(f"chapter{n}/README.md" for n in range(15, 19)) | {"book/README.md"}
+MIGRATION_INTRODUCTION_BASELINE = "d229e868e95d0093c14309de31a20f4a3219ce0e"
 PROSE_DOCUMENTATION_TESTS = frozenset({
     "chapter12/tests/test_manuscript.py",
     "chapter15/tests/test_manuscript.py",
@@ -44,6 +45,11 @@ def preserved_payload(root: Path, relative: str) -> bytes:
     root = root.resolve()
     current = root.joinpath(*relative_path.parts)
     assert current.resolve().is_relative_to(root), relative
+    if relative == "book/introduction.md":
+        return subprocess.run(
+            ["git", "show", f"{MIGRATION_INTRODUCTION_BASELINE}:{relative}"],
+            cwd=root, check=True, capture_output=True,
+        ).stdout
     if relative in PUBLICATION_METADATA:
         return subprocess.run(
             ["git", "show", f"{PUBLICATION_BASELINE}:{relative}"], cwd=root,

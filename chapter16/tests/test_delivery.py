@@ -66,7 +66,7 @@ def test_chapter16_publication_preserves_the_original_candidate_manifest():
     assert all(c["status"] == "planned" and "source" not in c for c in chapters if c["order"] in (15, 16))
     current = json.loads((ROOT / "book/manifest.json").read_text(encoding="utf-8"))
     entry = next(c for section in current["sections"] for c in section["chapters"] if c["order"] == 16)
-    assert current["version"] == "0.18.0"
+    assert tuple(map(int, current["version"].split("."))) >= (0, 18, 0)
     assert entry["status"] == "published" and entry["source"] == "chapter16.md"
     ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
     assert ".venv-chapter16/bin/python -B -m pytest chapter16/tests -q" in ci
