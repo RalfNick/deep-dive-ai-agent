@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-- 简体中文第 1–18 章与附录 A 已纳入公开清单 `0.18.0`，包含正文、插图、配套实验及参考答案。
+- 简体中文第 1–18 章与附录 A 均已发布，包含正文、插图、配套实验及参考答案。[0.18.0 首次全书发布记录](../book/versions/book-v0.18.0.md) · [0.18.1 阅读与勘误候选](../book/versions/book-v0.18.1.md)
 - PDF、EPUB 和英文版尚未在本仓库发布。
 - 历史工程中的 Chapter 6 `v1.0` / `v1.0.1` PDF 及稳定预览没有迁入 Git 历史。
 - `chapter6/tests/test_pdf_release.py` 随本地 PDF 二进制一并排除；因此迁移后的 `chapter6/requirements.txt` 如实保持标准库依赖，不再为已排除的测试声明 `pypdf`。
