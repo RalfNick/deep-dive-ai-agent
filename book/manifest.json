@@ -3,7 +3,7 @@
   "title": "深入浅出 AI Agent",
   "subtitle": "从大模型原理到手写 Coding Agent",
   "description": "从模型、上下文和工具出发，逐步搭建可运行、可验证、可持续改进的 AI Agent 工程体系。",
-  "version": "0.18.1",
+  "version": "0.18.2",
   "updated": "2026-12-05",
   "cover": "images/deep-dive-ai-agent-cover.webp",
   "repositoryUrl": "https://github.com/RalfNick/deep-dive-ai-agent",
@@ -263,11 +263,11 @@
       "slug": "appendix-a",
       "title": "附录 A：Python、TypeScript 与模型 API 快速准备",
       "status": "published",
-      "summary": "从解释器、独立环境和离线练习开始，辨清 TypeScript 运行与类型检查，再理解模型 API 的请求、返回与密钥边界。",
+      "summary": "从离线练习起步，辨清 TypeScript 运行与类型检查，再用一次实测的 OpenAI Responses 调用理解模型 API 和密钥边界。",
       "source": "appendix-a.md",
       "experiment": "../appendix_a/README.md",
       "answers": "../appendix_a/EXERCISE_ANSWERS.md",
-      "updated": "2026-10-05"
+      "updated": "2026-12-05"
     }
   ]
 }

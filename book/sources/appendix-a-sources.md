@@ -1,6 +1,6 @@
 # 附录 A 来源与本地证据台账
 
-核对日期：2026-10-03，Asia/Shanghai。正文为独立原创解释，命令依据本仓库实际入口；外部资料只用官方来源，不据模型名或价格作排名。可变文档记录核对日，没有将未下载的网页声称为固定快照。
+以下基线核对日期为 2026-10-03，Asia/Shanghai。2026-12-05 的更新和真实调用与原离线证据分开记录。正文为独立原创解释，命令依据本仓库实际入口；外部资料只用官方来源，不据模型名或价格作排名。
 
 ## 外部来源
 
@@ -17,7 +17,7 @@
 | [OpenAI Authentication](https://developers.openai.com/api/reference/overview#authentication) | 官方文档fetch认证节 | 凭据在服务端注入，不暴露在客户端 | 不访问账户、Key或组织配置 |
 | [OpenAI Python SDK](https://developers.openai.com/api/reference/python) | 官方域打开并定位Retries/Timeouts | timeout/max_retries参数、SDK重试层 | 未执行真实SDK请求 |
 | [OpenAI Error Codes](https://developers.openai.com/api/docs/guides/error-codes) | 官方文档fetch实际页面 | 区分速率、余额/支出上限、连接错误 | 不靠状态码确认模型已执行 |
-| [DeepSeek Your First API Call](https://api-docs.deepseek.com/guides/codex) | 实际打开；该地址本轮返回官方起步页 | 两种兼容入口、Chat最小结构 | 不冻结示例模型或价格 |
+| [DeepSeek 官方：首次调用 API](https://api-docs.deepseek.com/zh-cn/) | 2026-12-05 复查：旧地址返回 404，中文官方起步页可访问 | 两种兼容入口、Chat 最小结构 | 不冻结示例模型或价格 |
 | [DeepSeek Responses Guide](https://api-docs.deepseek.com/guides/responses_api/) | 直接打开超时；从已打开起步页链接16成功取得全文，核对兼容表 | Responses存在，input与无状态/忽略参数边界 | 不宣称OpenAI能力完全等价 |
 | [DeepSeek Error Codes](https://api-docs.deepseek.com/quick_start/error_codes/) | 直接打开超时；从起步页链接5成功打开 | 参数/认证/余额/速率区别 | 没有真实触发远端错误 |
 | [Claude API Overview](https://platform.claude.com/docs/en/api/overview) | 实际打开API/authentication段 | 原生Messages、版本头及认证路线 | 不把x-api-key写成唯一认证方式，不混同云平台 |
@@ -37,6 +37,11 @@ OpenAI资料先使用可用官方文档搜索与fetch，SDK参数补充核对官
 | [附录交付检查](../../appendix_a/tests/test_delivery.py) | 8项额外检查 | 预览路径、图源/锚点、Node夹具、候选图片不被公开收集 |
 | [图源生成器](../../infographic/appendix_a/generate_diagrams.py) | 四Scene产生8文件，图3锚点分散；PNG实际审读 | 技术文字由矢量布局控制，不使用生成式错字图 |
 | [本地浏览器检查](../check_appendix_a_preview.mjs) | 1440/390双宽度4图4表、无失效锚点/页面溢出/远程请求 | 本地版式验收，不是生产兼容性验收 |
+
+## 2026-12-05 补充核对
+
+- [OpenAI API 快速入门](https://developers.openai.com/api/docs/quickstart)、[Responses 创建接口](https://developers.openai.com/api/reference/resources/responses/methods/create)及 [GPT-5 nano 模型文档](https://developers.openai.com/api/docs/models/gpt-5-nano)：核对文字输入、SDK 返回文本、输出上限、存储参数与响应模型快照。文档用于解释接口，不用于推断所有账户都有权限。
+- [0.18.2 实测记录](../versions/book-v0.18.2.md)：只记录一次短文本请求的经过和服务端报告的用量，不保留密钥、认证头、原始响应或请求标识；此次未调用 DeepSeek。
 
 ## 更新规则
 

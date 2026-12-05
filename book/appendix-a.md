@@ -410,7 +410,7 @@ tsc --strict --noEmit appendix_a/examples/unchecked.ts
 | 协议 | 请求体和返回体怎样组织 | 把 `input` 与 `messages` 任意交换 |
 | 模型标识 | 在该服务中请求哪个模型 | 把产品展示名当成 API 模型 ID |
 
-OpenAI 的 Responses 示例使用 `client.responses.create`，常见输入字段是 `input`；Chat Completions 示例使用 `client.chat.completions.create`，输入通常组织成 `messages`。这不是哪个名字“更高级”，而是两套接口合同。调用哪个方法，就要按那个方法的合同构造数据。[OpenAI Quickstart](https://developers.openai.com/api/docs/quickstart#install-the-openai-sdk-and-run-an-api-call)是本附录所用最小 SDK 示例的依据。
+本附录的首次联网示例使用 OpenAI Responses API：调用 `client.responses.create`，用 `input` 传入提示，再从 `output_text` 读取文字。Chat Completions 则用 `client.chat.completions.create`，输入通常是 `messages`。两者是不同的接口合同；换一种调用方法，请求和取结果的方式也要跟着换。[^openai-responses]
 
 DeepSeek 的 OpenAI 兼容入口，官方给出的 base URL 是 `https://api.deepseek.com`；Anthropic 兼容入口是 `https://api.deepseek.com/anthropic`。截至2026年10月3日核对，官方也提供 Responses 接口。**“用了 OpenAI SDK”只说明客户端形式，不说明底层 Provider 是 OpenAI。**[^deepseek]
 
@@ -490,47 +490,50 @@ model_name = os.environ["OPENAI_MODEL"]
 
 ### 可选真实调用：把它与离线验收分开
 
-下面是按官方接口改写的**配置示意**，不是默认执行入口。使用前需准备依赖、账户、当前模型 ID、预算和网络，并核对所用 SDK 版本。执行会联网，也可能产生费用。
+离线草图跑通后，可以做一次真正的 OpenAI 请求。先在前面准备好的虚拟环境中安装官方 Python SDK。本次实测使用 `openai==2.24.0`；下面锁定同一版本，便于复现。
+
+```powershell
+python -m pip install "openai==2.24.0"
+```
+
+将下一段保存为本机的 `openai_smoke.py`，在终端用 `python openai_smoke.py` 运行。到提示时输入你自己的 OpenAI 项目 API Key；它不会回显，也不用写进脚本或终端命令。此步骤会联网，可能产生费用，且不会被附录的离线实验自动执行。
 
 ```python
-import os
+from getpass import GetPassWarning, getpass
+from warnings import simplefilter
+
+import httpx
 from openai import OpenAI
 
-client = OpenAI(
-    api_key=os.environ["OPENAI_API_KEY"],
+simplefilter("error", GetPassWarning)
+
+with OpenAI(
+    api_key=getpass("OpenAI API key: ").strip(),
     base_url="https://api.openai.com/v1",
     timeout=30.0,
     max_retries=0,
-)
-response = client.responses.create(
-    model=os.environ["OPENAI_MODEL"],
-    input="用一句话解释什么是工具调用。",
-)
-print(response.output_text)
+    http_client=httpx.Client(trust_env=False, follow_redirects=False),
+) as client:
+    raw = client.responses.with_raw_response.create(
+        model="gpt-5-nano",
+        input="Reply with exactly OK.",
+        max_output_tokens=128,
+        store=False,
+    )
+    response = raw.parse()
+
+print(raw.http_response.status_code, response.status, response.output_text.strip())
+if response.usage is not None:
+    print("Total tokens:", response.usage.total_tokens)
 ```
 
-这里显式固定官方地址，避免之前配置的 `OPENAI_BASE_URL` 环境变量把本次请求指向另一个服务。如果使用自定义受信网关，应显式核对地址及其对应凭据，不要把某个 Provider 的密钥交给未经核对的地址。这里关闭客户端自动重试，是为了让第一次连通性排查更容易数清实际尝试，不是在推荐生产服务永不重试。30秒是SDK的网络等待设置示例，不是整个Agent的端到端总时限，也不是服务端必定在30秒停止的承诺。参数依据[OpenAI Python SDK文档](https://developers.openai.com/api/reference/python#timeouts)，实际应用还应核对所用SDK版本。
+看到 `200 completed OK`，才算这条最小调用走通。三个值分别表示 HTTP 请求成功、模型生成完成、输出符合预期；只看到第一个还不够。用量以本次返回为准，不必与下面的记录相同。
 
-选择 DeepSeek 的 Chat Completions 路线时，对应配置示意为：
+**2026-12-05 实测：**OpenAI Python SDK `2.24.0` 向 `POST /v1/responses` 发起 1 次请求，没有重试。请求模型为 `gpt-5-nano`，返回模型快照为 `gpt-5-nano-2025-08-07`，HTTP 状态码为 200，响应状态为 `completed`，文本为 `OK`。服务端报告输入 11 tokens、输出 122 tokens（其中 64 是推理 tokens），共 133 tokens。输出用量不等于屏幕上可见的文字长度。[^openai-responses]
 
-```python
-import os
-from openai import OpenAI
+这里固定官方地址，不沿用可能指向其他服务的 `OPENAI_BASE_URL`，并关闭环境代理和 HTTP 重定向。如果你所在的网络要求走代理，请先核对可信的网络配置。30 秒是客户端超时设置，不是对服务端执行时长的保证。`max_output_tokens` 限制本次生成量，包含推理 tokens；`store=False` 表示不把这次响应保存为可日后经 API 取回的对象，不代表服务端零留存。
 
-client = OpenAI(
-    api_key=os.environ["DEEPSEEK_API_KEY"],
-    base_url="https://api.deepseek.com",
-    timeout=30.0,
-    max_retries=0,
-)
-response = client.chat.completions.create(
-    model=os.environ["DEEPSEEK_MODEL"],
-    messages=[{"role": "user", "content": "用一句话解释什么是工具调用。"}],
-)
-print(response.choices[0].message.content)
-```
-
-与上一段相比，不只是密钥名和地址变了：调用方法、输入结构、取出文字的路径也变了。代码里故意没有冻结一个“最新最强”的模型名，因为模型可用性会随着时间和账户变化。真实复现时，请在你自己的实验记录中写明实际模型 ID 和 SDK 版本，但不记录密钥。
+这是一条短文本连通性记录，不是模型能力评测。它没有验证工具调用、长任务、其他模型或其他账户；如果你的项目没有该模型权限，请以当前官方模型文档和账号权限为准。DeepSeek 仍保留在离线请求草图中作为对照，本次未向 DeepSeek 发请求。两条路线不能只换密钥：地址、方法、输入字段和返回结构都要一起核对。
 
 第9章已有 `chapter9.live.live_probe`。它默认是离线草图，只有显式 `--execute` 才可能发送请求。它冻结了当时的模型默认值，并没有 `--model` 或 `--base-url` 参数；不要把它当成已验证所有当前模型的通用客户端。要做真实接入，请先阅读该目录的 README，核对代码与当前 Provider 文档，再在独立实验中确认所需配置。
 
@@ -625,7 +628,7 @@ python -B -m unittest appendix_a.tests.test_preparation -v
 
 前五项可以完全离线完成。第六项是另一项可选验收，未执行就记录“未运行”，不要写“通过”。标准库自检成功并不代表有可用余额；有余额也不代表网络连通；网络连通仍不保证应用需要的工具能力正确。
 
-附录实验是离线机制演示，不衡量模型能力，也不验证真实 API、价格、区域可用性或生产隔离。Node 运行结果不能代替 TypeScript 编译检查。官方接口核对于 2026-10-03，实际调用仍须结合当前文档与账户。
+附录的固定实验仍是离线机制演示；上面的 OpenAI 记录是单独的联网观察。两者都不衡量模型能力，也不证明定价、其他区域的可用性或生产隔离。Node 运行结果不能代替 TypeScript 编译检查。
 
 ### 三组分层练习
 
@@ -668,7 +671,9 @@ python -X utf8 -B -m appendix_a.exercise_solutions --all
 [^asyncio]: [Python 3.11 Coroutines and Tasks](https://docs.python.org/3.11/library/asyncio-task.html)，核对于2026-10-03。本文只使用普通脚本的最小异步入口，不讨论完整并发调度。
 [^node-ts]: [Node.js 原生运行 TypeScript](https://nodejs.org/learn/typescript/run-natively)，核对于2026-10-03。类型剥离不执行静态检查，也不支持所有需生成代码的 TypeScript 语法。
 [^npm-ci]: [npm CLI v11 的 npm ci 文档](https://docs.npmjs.com/cli/v11/commands/npm-ci/)，核对于2026-10-03。
-[^deepseek]: [DeepSeek Your First API Call](https://api-docs.deepseek.com/guides/codex)，核对于2026-10-03。模型示例不作为长期固定要求。
+[^deepseek]: [DeepSeek 官方：首次调用 API](https://api-docs.deepseek.com/zh-cn/)，链接核对于 2026-12-05。模型示例不作为长期固定要求。
+
+[^openai-responses]: [OpenAI API 快速入门](https://developers.openai.com/api/docs/quickstart#install-the-openai-sdk-and-run-an-api-call)、[Responses 创建接口](https://developers.openai.com/api/reference/resources/responses/methods/create)与 [GPT-5 nano 模型文档](https://developers.openai.com/api/docs/models/gpt-5-nano)，核对于 2026-12-05。
 [^anthropic]: [Claude API Overview](https://platform.claude.com/docs/en/api/overview)，核对于2026-10-03。本文说明原生 Messages 路线，不声称全部认证场景或云平台完全相同。
 [^responses-compat]: [DeepSeek Responses API Guide](https://api-docs.deepseek.com/guides/responses_api/)，核对于2026-10-03。此处讨论有日期的兼容边界，非跨供应商完整能力等价。
 [^openai-auth]: [OpenAI API Authentication](https://developers.openai.com/api/reference/overview#authentication)，核对于2026-10-03。密钥在服务端通过环境变量或凭据管理机制注入，不放入客户端。
